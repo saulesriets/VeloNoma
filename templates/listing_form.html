@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Izveidot Jaunu Sludinājumu</h2>
+<form method="POST" action="{{ url_for('listings.create') }}">
+    <label>Velosipēda nosaukums:</label>
+    <input type="text" name="nosaukums" required>
+    
+    <label>Apraksts:</label>
+    <textarea name="apraksts" rows="4" required></textarea>
+    
+    <label>Cena par dienu (€):</label>
+    <input type="number" step="0.01" name="cena" required>
+    
+    <div class="flex-row">
+        <div>
+            <label>Pieejams no:</label>
+            <input type="date" name="no" required>
+        </div>
+        <div>
+            <label>Pieejams līdz:</label>
+            <input type="date" name="lidz" required>
+        </div>
+    </div>
+    
+    <button type="submit">Publicēt Sludinājumu</button>
+    <a href="{{ url_for('listings.index') }}" class="btn btn-danger">Atcelt</a>
+</form>
+{% endblock %}

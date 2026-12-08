@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Pieejamie Sludinājumi</h2>
+
+<div class="card" style="background: #e9ecef;">
+    <form method="GET" action="{{ url_for('listings.index') }}">
+        <div class="flex-row">
+            <div>
+                <label>Meklēt pēc nosaukuma:</label>
+                <input type="text" name="search" value="{{ request.args.get('search', '') }}">
+            </div>
+            <div>
+                <label>Maksimālā cena (€):</label>
+                <input type="number" name="max_price" value="{{ request.args.get('max_price', '') }}">
+            </div>
+        </div>
+        <button type="submit">Filtrēt</button>
+        <a href="{{ url_for('listings.index') }}" class="btn btn-danger">Notīrīt filtrus</a>
+    </form>
+</div>
+
+<div class="grid">
+    {% for listing in listings %}
+    <div class="card">
+        <h3>{{ listing.nosaukums }}</h3>
+        <p>{{ listing.apraksts }}</p>
+        <p><strong>Cena: {{ listing.cena }} €</strong></p>
+        <p>Pieejams: {{ listing.pieejams_no }} līdz {{ listing.pieejams_lidz }}</p>
+        <p><em>Autors: {{ listing.owner.lietotajvards }}</em></p>
+        
+        {% if current_user.is_authenticated and current_user.id != listing.lietotaja_id %}
+        <form method="POST" action="{{ url_for('requests.apply', listing_id=listing.id) }}">
+            <button type="submit" class="btn-success">Pieteikties nomai</button>
+        </form>
+        {% elif not current_user.is_authenticated %}
+        <p><a href="{{ url_for('auth.login') }}">Pieslēdzies, lai pieteiktos</a></p>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>Nav atrasts neviens sludinājums.</p>
+    {% endfor %}
+</div>
+{% endblock %}

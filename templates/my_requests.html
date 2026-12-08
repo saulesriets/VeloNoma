@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Mani Nosūtītie Pieteikumi</h2>
+
+{% for req in requests %}
+<div class="card" style="border-left: 5px solid #28a745;">
+    <h3>Sludinājums: {{ req.listing.nosaukums }}</h3>
+    <p>Cena: {{ req.listing.cena }} €</p>
+    <p>Autors: {{ req.listing.owner.lietotajvards }}</p>
+    <p>Jūsu pieteikuma statuss: <strong>{{ req.statuss }}</strong></p>
+</div>
+{% else %}
+<p>Jūs vēl neesat pieteicies nevienam sludinājumam.</p>
+{% endfor %}
+{% endblock %}

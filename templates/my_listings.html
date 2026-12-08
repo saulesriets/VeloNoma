@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Mani Sludinājumi un Pieteikumi</h2>
+
+{% for listing in listings %}
+<div class="card" style="border-left: 5px solid #007bff;">
+    <h3>{{ listing.nosaukums }} - {{ listing.cena }} €</h3>
+    <p>{{ listing.apraksts }}</p>
+    <p>Statuss: <strong>{{ listing.statuss }}</strong></p>
+    
+    <a href="{{ url_for('listings.delete', id=listing.id) }}" class="btn btn-danger btn-small" onclick="return confirm('Vai tiešām vēlaties dzēst šo sludinājumu?');">Dzēst Sludinājumu</a>
+    
+    <hr>
+    <h4>Pieteikumi šim sludinājumam:</h4>
+    {% if listing.requests %}
+        <ul>
+        {% for req in listing.requests %}
+            <li style="margin-bottom: 10px;">
+                <strong>{{ req.applicant.lietotajvards }}</strong> ({{ req.applicant.vards }} {{ req.applicant.uzvards }}) 
+                - Statuss: <strong>{{ req.statuss }}</strong>
+                
+                {% if req.statuss == 'gaida' %}
+                    <a href="{{ url_for('requests.manage_request', req_id=req.id, action='accept') }}" class="btn btn-success btn-small">Apstiprināt</a>
+                    <a href="{{ url_for('requests.manage_request', req_id=req.id, action='deny') }}" class="btn btn-danger btn-small">Noraidīt</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nav saņemts neviens pieteikums.</p>
+    {% endif %}
+</div>
+{% else %}
+<p>Jums vēl nav izveidots neviens sludinājums.</p>
+{% endfor %}
+{% endblock %}

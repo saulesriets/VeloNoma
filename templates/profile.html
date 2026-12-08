@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Mans Profils</h2>
+<div class="card">
+    <form method="POST" action="{{ url_for('auth.profile') }}">
+        <label>Lietotājvārds (nav maināms):</label>
+        <input type="text" value="{{ user.lietotajvards }}" disabled>
+        
+        <label>E-pasts (nav maināms):</label>
+        <input type="email" value="{{ user.e_pasts }}" disabled>
+        
+        <label>Vārds:</label>
+        <input type="text" name="vards" value="{{ user.vards }}" required>
+        
+        <label>Uzvārds:</label>
+        <input type="text" name="uzvards" value="{{ user.uzvards }}" required>
+        
+        <button type="submit">Saglabāt izmaiņas</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeloNoma</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="{{ url_for('listings.index') }}">Sākums (Sludinājumi)</a>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('listings.create') }}">Izveidot Sludinājumu</a>
+            <a href="{{ url_for('listings.my_listings') }}">Mani Sludinājumi</a>
+            <a href="{{ url_for('requests.my_requests') }}">Mani Pieteikumi</a>
+            <div class="spacer"></div>
+            <a href="{{ url_for('auth.profile') }}">Profils ({{ current_user.lietotajvards }})</a>
+            <a href="{{ url_for('auth.logout') }}">Iziet</a>
+        {% else %}
+            <div class="spacer"></div>
+            <a href="{{ url_for('auth.login') }}">Pieslēgties</a>
+            <a href="{{ url_for('auth.register') }}">Reģistrēties</a>
+        {% endif %}
+    </nav>
+    
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Pieslēgšanās</h2>
+<form method="POST" action="{{ url_for('auth.login') }}">
+    <label>E-pasts:</label>
+    <input type="email" name="email" required>
+    
+    <label>Parole:</label>
+    <input type="password" name="password" required>
+    
+    <button type="submit">Pieslēgties</button>
+</form>
+<p>Nav konta? <a href="{{ url_for('auth.register') }}">Reģistrējies šeit</a></p>
+{% endblock %}
