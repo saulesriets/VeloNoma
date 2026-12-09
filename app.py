@@ -43,5 +43,14 @@ from routes_admin import admin_bp # Add this
 # ... (app setup)
 app.register_blueprint(admin_bp) # Add this
 
+@app.route('/reset-db-secret-123')
+def reset_db():
+    from models import db
+    db.drop_all()
+    db.create_all()
+    from seed_data import seed_database
+    seed_database()
+    return "Database reset and seeded successfully!"
+
 if __name__ == '__main__':
     app.run(debug=True)
