@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="text-align: center; margin-bottom: 20px;">
+    <h3 style="font-family: 'Times New Roman', serif;">Izmaiņu vēsture:</h3>
+    
+    <form method="GET" action="{{ url_for('admin.history') }}" style="display: flex; justify-content: center; gap: 20px; align-items: center; margin-top: 20px;">
+        <label style="font-weight: bold;">Meklēt: Lietotāja ID:</label>
+        <input type="text" name="user_id" value="{{ request.args.get('user_id', '') }}" style="padding: 8px; border: 2px solid #000; border-radius: 5px; width: 150px;">
+        
+        <label style="font-weight: bold;">Administratora ID:</label>
+        <input type="text" name="admin_id" value="{{ request.args.get('admin_id', '') }}" style="padding: 8px; border: 2px solid #000; border-radius: 5px; width: 150px;">
+        
+        <button type="submit" class="btn-grey" style="padding: 8px 20px;">Filtrēt</button>
+    </form>
+</div>
+
+<div style="border: 3px solid #000; border-radius: 20px; padding: 20px; background: #fff;">
+    {% for log in logs %}
+    <div style="border: 2px solid #000; border-radius: 10px; padding: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <strong>Lietotāja ID:</strong> {{ log.target_user_id }} &nbsp;&nbsp;&nbsp;
+            <strong>Darbība:</strong> {{ log.darbiba }} 
+            <span style="font-size: 11px; color: #666;">({{ log.izveidots.strftime('%Y-%m-%d %H:%M') }})</span>
+        </div>
+        <button class="btn-grey" style="padding: 5px 20px; opacity: 0.7;" disabled>Apskatīt</button>
+    </div>
+    {% else %}
+    <p style="text-align: center;">Nav veikta neviena darbība.</p>
+    {% endfor %}
+</div>
+{% endblock %}

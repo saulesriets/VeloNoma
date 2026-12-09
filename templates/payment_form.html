@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 600px; padding: 30px;">
+        <h2 style="text-align: center; font-family: 'Times New Roman', serif; margin-bottom: 20px;">Samaksas veikšana</h2>
+        
+        <div style="border: 3px solid #000; border-radius: 25px; padding: 40px; background: #fff;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Līguma ID:</span>
+                <span>{{ req.id }}L</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Īrētāja ID:</span>
+                <span>{{ req.applicant.id }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Nomātāja ID:</span>
+                <span>{{ req.listing.owner.id }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Nomas maksa:</span>
+                <span>{{ req.listing.cena }} eiro</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Maksājuma ID:</span>
+                <span>PAY-{{ req.id }}-{{ current_user.id }}</span>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 30px; padding: 0 40px;">
+            <a href="{{ url_for('requests.my_requests') }}" class="btn-grey" style="text-decoration: none; background: #ddd;">Atcelt</a>
+            
+            <form method="POST" action="{{ url_for('requests.pay_contract', req_id=req.id) }}" style="margin: 0;">
+                <button type="submit" class="btn-grey" style="padding: 10px 40px;">Veikt maksājumu</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 70vh;">
+    <div class="register-box" style="width: 600px;">
+        <h2>Rediģēt Profilu</h2>
+        
+        <form method="POST" action="{{ url_for('auth.edit_profile') }}">
+            <div class="form-row-left">
+                <label>Lietotājvārds:</label>
+                <input type="text" name="lietotajvards" value="{{ user.lietotajvards }}" required>
+            </div>
+            <div class="form-row-left">
+                <label>Vārds:</label>
+                <input type="text" name="vards" value="{{ user.vards }}" required>
+            </div>
+            <div class="form-row-left">
+                <label>Uzvārds:</label>
+                <input type="text" name="uzvards" value="{{ user.uzvards }}" required>
+            </div>
+            <div class="form-row-left">
+                <label>E-pasts:</label>
+                <input type="email" name="e_pasts" value="{{ user.e_pasts }}" required>
+            </div>
+            <div class="form-row-left">
+                <label>Telefona nr:</label>
+                <input type="text" name="telefons" value="{{ user.telefons }}">
+            </div>
+            <div class="form-row-left">
+                <label>Jauna parole:</label>
+                <input type="password" name="parole" placeholder="Atstāj tukšu, lai nemainītu">
+            </div>
+
+            <div style="margin-top: 30px; display: flex; gap: 15px;">
+                <button type="submit" class="btn-grey-large" style="flex: 1;">Saglabāt izmaiņas</button>
+                <a href="{{ url_for('auth.profile') }}" class="btn-grey-large" style="flex: 1; text-decoration: none; background-color: #ccc;">Atcelt</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

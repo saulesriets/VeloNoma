@@ -1,14 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Pieslēgšanās</h2>
-<form method="POST" action="{{ url_for('auth.login') }}">
-    <label>E-pasts:</label>
-    <input type="email" name="email" required>
-    
-    <label>Parole:</label>
-    <input type="password" name="password" required>
-    
-    <button type="submit">Pieslēgties</button>
-</form>
-<p>Nav konta? <a href="{{ url_for('auth.register') }}">Reģistrējies šeit</a></p>
+<div class="login-wrapper">
+    <div class="login-box">
+        <h1>Laipni lūgti velosipēdu koplietošanas<br>platformā!</h1>
+        
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-row">
+                <label for="username">Lietotājvārds:</label>
+                <input type="text" id="username" name="email" required>
+            </div>
+            
+            <div class="form-row">
+                <label for="password">Parole:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn-grey">Pieslēgties</button>
+                <span class="or-text">vai</span>
+                <a href="{{ url_for('auth.register') }}" class="btn-grey">Jauns konts</a>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}

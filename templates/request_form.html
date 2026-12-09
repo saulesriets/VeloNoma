@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 600px; padding: 30px;">
+        
+        <h2 style="text-align: center; font-family: 'Times New Roman', serif; margin-bottom: 20px;">
+            Izveidot nomas pieteikumu:
+        </h2>
+        
+        <div style="border: 3px solid #000; border-radius: 25px; padding: 30px; background: #fff;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Sludinājuma ID:</span>
+                <span style="font-family: monospace;">{{ listing.id }}</span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 30px; font-weight: bold;">
+                <span>Īrētāja ID:</span>
+                <span style="font-family: monospace;">{{ current_user.id }}</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('requests.create_request', listing_id=listing.id) }}">
+                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                    <label style="font-weight: bold; width: 180px;">Nomas sākuma datums:</label>
+                    <div style="display: flex; flex: 1; gap: 5px;">
+                        <input type="date" name="nomas_sakums" required style="flex: 1; padding: 5px; border: 2px solid #000; border-radius: 4px;">
+                        <select class="v-box"><option>V</option></select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                    <label style="font-weight: bold; width: 180px;">Nomas beigu datums:</label>
+                    <div style="display: flex; flex: 1; gap: 5px;">
+                        <input type="date" name="nomas_beigas" required style="flex: 1; padding: 5px; border: 2px solid #000; border-radius: 4px;">
+                        <select class="v-box"><option>V</option></select>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 40px; padding: 0 20px;">
+                    <a href="{{ url_for('listings.view_listing', id=listing.id) }}" class="btn-grey-large" style="width: 120px; text-decoration: none;">
+                        Atcelt
+                    </a>
+                    <button type="submit" class="btn-grey-large" style="width: 150px;">
+                        Nosūtīt pieteikumu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

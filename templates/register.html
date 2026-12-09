@@ -1,23 +1,65 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Reģistrācija</h2>
-<form method="POST" action="{{ url_for('auth.register') }}">
-    <label>Lietotājvārds:</label>
-    <input type="text" name="username" required>
-    
-    <label>Vārds:</label>
-    <input type="text" name="vards" required>
-    
-    <label>Uzvārds:</label>
-    <input type="text" name="uzvards" required>
-    
-    <label>E-pasts:</label>
-    <input type="email" name="email" required>
-    
-    <label>Parole:</label>
-    <input type="password" name="password" required>
-    
-    <button type="submit">Reģistrēties</button>
-</form>
-<p>Jau ir konts? <a href="{{ url_for('auth.login') }}">Pieslēgties šeit</a></p>
+<div class="login-wrapper">
+    <div class="register-box">
+        <h2>Reģistrācijas forma</h2>
+        
+        <form method="POST" action="{{ url_for('auth.register') }}">
+            <div class="register-layout">
+                <div class="register-inputs">
+                    <div class="form-row-left">
+                        <label>Lietotājvārds*:</label>
+                        <input type="text" name="username" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Vārds*:</label>
+                        <input type="text" name="vards" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Uzvārds*:</label>
+                        <input type="text" name="uzvards" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>E-pasts*:</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Telefona nr*:</label>
+                        <input type="text" name="phone" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Parole*:</label>
+                        <input type="password" name="password" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Atkārtoti parole*:</label>
+                        <input type="password" name="confirm_password" required>
+                    </div>
+                </div>
+
+                <div class="register-buttons">
+                    <button type="submit" name="action" value="later" class="btn-grey-large">
+                        Reģistrēties (verificēt<br>identitāti** vēlāk)
+                    </button>
+                    
+                    <button type="submit" name="action" value="verify" class="btn-grey-large">
+                        Reģistrēties un verificēt<br>identitāti**
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <div class="register-footer-grid">
+            <div class="footer-btn-area">
+                <a href="{{ url_for('auth.login') }}" class="btn-grey" style="font-size: 12px; padding: 5px 15px;">Atpakaļ</a>
+            </div>
+            <div class="footer-text-left">
+                * obligāti aizpildāmie lauki
+            </div>
+            <div class="footer-text-right">
+                ** Pilnvērtīgai platformas izmantošanai ir nepieciešams verificēt identitāti
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

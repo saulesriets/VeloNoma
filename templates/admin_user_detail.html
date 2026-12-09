@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; gap: 30px; align-items: flex-start;">
+    <!-- Left Side: User's Listings -->
+    <div style="flex: 0.6;">
+        <!-- Full Name and ID Header -->
+        <h3 style="font-family: 'Times New Roman', serif; margin-bottom: 5px;">
+            {{ user.vards }} {{ user.uzvards }} (ID: {{ user.id }})
+        </h3>
+        <p style="margin-bottom: 15px; font-style: italic; color: #555;">
+            Konta statuss: <strong>{{ user.konta_statuss|upper }}</strong>
+        </p>
+        
+        <h4 style="font-family: 'Times New Roman', serif; margin-bottom: 15px;">Lietotāja sludinājumi:</h4>
+        <div style="border: 3px solid #000; border-radius: 20px; padding: 15px; background: #fff; max-height: 500px; overflow-y: auto;">
+            {% for listing in user.listings %}
+                {% if listing.statuss == 'aktīvs' %}
+                <div class="user-card" style="display: flex; gap: 15px; padding: 10px; margin-bottom: 10px; border: 2px solid #000; border-radius: 15px;">
+                    <div style="flex: 1; font-size: 12px;">
+                        <strong>Sludinājuma ID:</strong> {{ listing.id }}<br>
+                        <strong>{{ listing.nosaukums }}</strong><br>
+                        <em style="font-size: 10px;">{{ listing.pieejams_no.strftime('%d %b %Y') }} - {{ listing.pieejams_lidz.strftime('%d %b %Y') }}</em><br>
+                        <strong><em>{{ listing.pilseta }}</em></strong><br>
+                        {{ listing.apraksts[:40] }}...
+                    </div>
+                    {% if listing.images %}
+                        <img src="{{ listing.images[0].fails }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; border: 1px solid #000;">
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% else %}
+                <p style="text-align: center; margin-top: 20px;">Šim lietotājam nav aktīvu sludinājumu.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Right Side: Actions -->
+    <div style="flex: 1;">
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <!-- Limit Account -->
+            <form method="POST" action="{{ url_for('admin.take_action', user_id=user.id, action='limit') }}" style="flex: 1;" onsubmit="return confirm('Vai tiešām ierobežot kontu?');">
+                <input type="hidden" name="reason" id="reason_limit">
+                <button type="button" onclick="document.getElementById('reason_limit').value = document.getElementById('pamatojums').value; this.form.submit();" class="btn-grey" style="width: 100%; padding: 15px; font-size: 16px;">Ierobežot kontu</button>
+            </form>
+            
+            <!-- Close Account -->
+            <form method="POST" action="{{ url_for('admin.take_action', user_id=user.id, action='close') }}" style="flex: 1;" onsubmit="return confirm('Vai tiešām slēgt kontu?');">
+                <input type="hidden" name="reason" id="reason_close">
+                <button type="button" onclick="document.getElementById('reason_close').value = document.getElementById('pamatojums').value; this.form.submit();" class="btn-grey" style="width: 100%; padding: 15px; font-size: 16px;">Slēgt kontu</button>
+            </form>
+        </div>
+
+        <h4 style="font-weight: bold; margin-bottom: 10px;">Darbības pamatojums:</h4>
+        <textarea id="pamatojums" rows="6" style="width: 100%; padding: 15px; border: 2px solid #000; border-radius: 10px; font-family: inherit; margin-bottom: 20px;"></textarea>
+
+        <div style="text-align: right;">
+            <button type="button" onclick="alert('Lūdzu, izvēlieties darbību (Ierobežot vai Slēgt) un ievadiet pamatojumu.');" class="btn-grey" style="padding: 15px 40px; font-size: 16px;">Apstiprināt</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

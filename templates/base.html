@@ -7,23 +7,31 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <nav>
-        <a href="{{ url_for('listings.index') }}">Sākums (Sludinājumi)</a>
-        {% if current_user.is_authenticated %}
-            <a href="{{ url_for('listings.create') }}">Izveidot Sludinājumu</a>
-            <a href="{{ url_for('listings.my_listings') }}">Mani Sludinājumi</a>
-            <a href="{{ url_for('requests.my_requests') }}">Mani Pieteikumi</a>
-            <div class="spacer"></div>
-            <a href="{{ url_for('auth.profile') }}">Profils ({{ current_user.lietotajvards }})</a>
-            <a href="{{ url_for('auth.logout') }}">Iziet</a>
-        {% else %}
-            <div class="spacer"></div>
-            <a href="{{ url_for('auth.login') }}">Pieslēgties</a>
-            <a href="{{ url_for('auth.register') }}">Reģistrēties</a>
-        {% endif %}
-    </nav>
+    {% if current_user.is_authenticated %}
+    <div class="top-header">
+        <div class="logo">VeloNoma</div>
+        <div class="window-controls">🗕 🗖 ✕</div>
+    </div>
     
-    <div class="container">
+    <div class="nav-bar">
+        {% if current_user.admin %}
+            <!-- Admin Nav -->
+            <a href="{{ url_for('admin.user_list') }}" class="nav-btn" style="width: 48%;">Lietotāji</a>
+            <a href="{{ url_for('admin.history') }}" class="nav-btn" style="width: 48%;">Izmaiņu vēsture</a>
+        {% else %}
+            <!-- Regular User Nav -->
+            <a href="{{ url_for('auth.profile') }}" class="nav-btn">Profils</a>
+            <a href="{{ url_for('listings.index') }}" class="nav-btn">Sludinājumi</a>
+            <a href="{{ url_for('listings.create') }}" class="nav-btn">Izveidot sludinājumu</a>
+            <a href="{{ url_for('listings.my_listings') }}" class="nav-btn">Mana informācija</a>
+        {% endif %}
+        
+        <a href="{{ url_for('auth.logout') }}" class="nav-btn" style="margin-left: auto; width: auto; padding: 0 15px;">Iziet</a>
+    </div>
+    {% endif %}
+    
+    <!-- If not logged in, use a clean container -->
+    <div class="{% if current_user.is_authenticated %}main-content{% else %}container{% endif %}">
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}

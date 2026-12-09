@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .euro-input-wrapper { position: relative; flex-grow: 1; display: flex; align-items: center; }
+    .euro-input-wrapper input { width: 100%; padding-right: 30px; }
+    .euro-symbol { position: absolute; right: 10px; font-weight: bold; }
+</style>
+
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 900px; padding: 20px 40px;">
+        <h2 style="font-family: 'Times New Roman', serif; margin-bottom: 20px;">Rediģēt Sludinājumu</h2>
+        
+        <form method="POST" action="{{ url_for('listings.edit_listing', id=listing.id) }}">
+            <div class="register-layout">
+                <!-- Left Side: Inputs -->
+                <div class="register-inputs">
+                    <div class="form-row-left">
+                        <label>Velosipēda nosaukums:</label>
+                        <input type="text" name="nosaukums" value="{{ listing.nosaukums }}" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Apraksts:</label>
+                        <input type="text" name="apraksts" value="{{ listing.apraksts }}" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Atrašanās vieta*:</label>
+                        <input type="text" name="pilseta" value="{{ listing.pilseta }}" required>
+                    </div>
+                    <div class="form-row-left">
+                        <label>Nomas maksa*:</label>
+                        <div class="euro-input-wrapper">
+                            <input type="number" step="0.01" name="cena" value="{{ listing.cena }}" required>
+                            <span class="euro-symbol">€</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Dates -->
+                <div class="register-inputs" style="flex: 0.8;">
+                    <div class="form-row-left" style="align-items: flex-start; margin-bottom: 15px;">
+                        <label style="margin-top: 10px;">Datumi:</label>
+                        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-weight: bold; width: 40px;">No:</span>
+                                <input type="date" name="no" value="{{ listing.pieejams_no.strftime('%Y-%m-%d') }}" required style="flex: 1;">
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-weight: bold; width: 40px;">Līdz:</span>
+                                <input type="date" name="lidz" value="{{ listing.pieejams_lidz.strftime('%Y-%m-%d') }}" required style="flex: 1;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: center; margin-top: 30px; gap: 20px;">
+                <button type="submit" class="btn-grey" style="padding: 12px 40px; font-size: 16px;">Saglabāt izmaiņas</button>
+                <a href="{{ url_for('listings.my_listings') }}" class="btn-grey" style="padding: 12px 40px; font-size: 16px; text-decoration: none; background: #ccc;">Atcelt</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

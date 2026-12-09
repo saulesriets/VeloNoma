@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 600px; padding: 30px;">
+        <h2 style="text-align: center; font-family: 'Times New Roman', serif; margin-bottom: 20px;">Velosipēda apmaiņas informācija</h2>
+        
+        <div style="border: 3px solid #000; border-radius: 25px; padding: 40px; background: #fff; font-size: 16px; line-height: 1.6;">
+            <p style="margin-bottom: 20px;">
+                Apmaiņas vieta: {{ req.listing.pilseta }}<br>
+                Saziņas tālrunis: <strong>{{ req.listing.owner.telefons if current_user.id == req.pieteikuma_autor_id else req.applicant.telefons }}</strong>
+            </p>
+            <p>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris sollicitudin suscipit dolor sodales lacinia. 
+                Nulla interdum, felis vel accumsan tincidunt, justo arcu auctor felis. 
+                Lūdzu, izturieties pret otru pusi ar cieņu un savlaicīgi atgrieziet velosipēdu!
+            </p>
+        </div>
+
+        <div style="display: flex; justify-content: center; margin-top: 30px;">
+            <a href="{{ url_for('listings.my_listings') }}" class="btn-grey" style="text-decoration: none; padding: 10px 40px;">Apstiprināt</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

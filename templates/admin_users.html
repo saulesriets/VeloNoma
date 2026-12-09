@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .admin-nav { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; }
+    .admin-btn { background-color: #a9c2d6; border: 2px solid #000; padding: 10px 20px; font-weight: bold; width: 250px; text-align: center; }
+    .admin-btn.active { background-color: #8da2b5; box-shadow: inset 0 0 5px rgba(0,0,0,0.3); }
+    .admin-layout { display: flex; gap: 20px; }
+    .search-pane { flex: 0.4; border: 2px solid #000; border-radius: 20px; padding: 20px; background: #fff; }
+    .list-pane { flex: 1; border: 2px solid #000; border-radius: 20px; padding: 20px; background: #fff; }
+    .user-card { border: 2px solid #000; border-radius: 15px; padding: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+</style>
+
+
+<div class="admin-layout">
+    <!-- Left Side: Search -->
+    <div class="search-pane">
+        <h3 style="text-align: center; font-family: 'Times New Roman', serif; margin-bottom: 20px;">Meklēt:</h3>
+        <form method="GET" action="{{ url_for('admin.user_list') }}">
+            <label style="font-weight: bold; margin-top: 10px; display: block;">Lietotāja ID:</label>
+            <input type="text" name="user_id" value="{{ request.args.get('user_id', '') }}" style="width: 100%; padding: 10px; border: 2px solid #000; border-radius: 5px; margin-bottom: 20px;">
+            
+            <label style="font-weight: bold; margin-top: 10px; display: block;">Sludinājuma ID:</label>
+            <input type="text" name="listing_id" value="{{ request.args.get('listing_id', '') }}" style="width: 100%; padding: 10px; border: 2px solid #000; border-radius: 5px; margin-bottom: 20px;">
+            
+            <button type="submit" class="btn-grey" style="width: 100%; padding: 12px; font-size: 16px;">Meklēt</button>
+        </form>
+    </div>
+
+    <!-- Right Side: User List -->
+    <div class="list-pane">
+        <h3 style="text-align: center; font-family: 'Times New Roman', serif; margin-bottom: 20px;">Lietotāju saraksts:</h3>
+        {% for user in users %}
+        <div class="user-card">
+            <div>
+                <strong>Lietotāja ID:</strong> {{ user.id }}<br>
+                <strong>Sludinājumu ID:</strong> 
+                {% for listing in user.listings %}
+                    {{ listing.id }}{% if not loop.last %}, {% endif %}
+                {% else %}
+                    Nav
+                {% endfor %}
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <a href="{{ url_for('admin.user_detail', user_id=user.id) }}" class="btn-grey" style="padding: 5px 20px; text-decoration: none; text-align: center;">Apskatīt lietotāju</a>
+            </div>
+        </div>
+        {% else %}
+        <p style="text-align: center;">Nav atrasts neviens lietotājs.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

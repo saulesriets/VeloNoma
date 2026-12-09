@@ -1,36 +1,209 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Mani Sludinājumi un Pieteikumi</h2>
+<style>
+    .hub-nav { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; }
+    .hub-btn { 
+        background-color: #a9c2d6; border: 2px solid #000; border-radius: 5px; 
+        padding: 10px 20px; font-weight: bold; cursor: pointer; width: 200px; text-align: center;
+    }
+    .hub-btn.active { background-color: #8da2b5; box-shadow: inset 0 0 5px rgba(0,0,0,0.3); }
+    
+    .view-section { display: none; }
+    .view-section.active { display: flex; gap: 20px; }
 
-{% for listing in listings %}
-<div class="card" style="border-left: 5px solid #007bff;">
-    <h3>{{ listing.nosaukums }} - {{ listing.cena }} €</h3>
-    <p>{{ listing.apraksts }}</p>
-    <p>Statuss: <strong>{{ listing.statuss }}</strong></p>
-    
-    <a href="{{ url_for('listings.delete', id=listing.id) }}" class="btn btn-danger btn-small" onclick="return confirm('Vai tiešām vēlaties dzēst šo sludinājumu?');">Dzēst Sludinājumu</a>
-    
-    <hr>
-    <h4>Pieteikumi šim sludinājumam:</h4>
-    {% if listing.requests %}
-        <ul>
-        {% for req in listing.requests %}
-            <li style="margin-bottom: 10px;">
-                <strong>{{ req.applicant.lietotajvards }}</strong> ({{ req.applicant.vards }} {{ req.applicant.uzvards }}) 
-                - Statuss: <strong>{{ req.statuss }}</strong>
-                
-                {% if req.statuss == 'gaida' %}
-                    <a href="{{ url_for('requests.manage_request', req_id=req.id, action='accept') }}" class="btn btn-success btn-small">Apstiprināt</a>
-                    <a href="{{ url_for('requests.manage_request', req_id=req.id, action='deny') }}" class="btn btn-danger btn-small">Noraidīt</a>
-                {% endif %}
-            </li>
-        {% endfor %}
-        </ul>
-    {% else %}
-        <p>Nav saņemts neviens pieteikums.</p>
-    {% endif %}
+    .pane { flex: 1; border: 2px solid #000; border-radius: 20px; padding: 20px; background: #fff; }
+    .pane-title { text-align: center; font-family: 'Times New Roman', serif; font-weight: bold; font-size: 20px; margin-bottom: 15px; }
+
+    .item-card { border: 1px solid #ccc; border-radius: 10px; padding: 15px; margin-bottom: 15px; display: flex; gap: 15px; }
+    .item-card img { width: 120px; height: 90px; object-fit: cover; border-radius: 5px; border: 1px solid #000; }
+    .item-info { flex: 1; font-size: 13px; line-height: 1.5; }
+    .item-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;}
+    .btn-action { 
+        background: #a9c2d6; border: 1px solid #000; padding: 5px 15px; 
+        border-radius: 4px; cursor: pointer; font-weight: bold; text-decoration: none; color: #000; font-size: 12px;
+    }
+    .btn-action:hover { background: #8da2b5; }
+</style>
+
+<div class="hub-nav">
+    <button class="hub-btn active" onclick="showTab('listings')">Mani sludinājumi</button>
+    <button class="hub-btn" onclick="showTab('requests')">Mani pieteikumi</button>
+    <button class="hub-btn" onclick="showTab('contracts')">Mani līgumi</button>
 </div>
-{% else %}
-<p>Jums vēl nav izveidots neviens sludinājums.</p>
-{% endfor %}
+
+<!-- 1. MANI SLUDINĀJUMI VIEW -->
+<div id="view-listings" class="view-section active">
+    <div class="pane">
+        <div class="pane-title">Mani sludinājumi</div>
+        {% for listing in listings %}
+        <div class="item-card">
+            <div class="item-info">
+                <strong>Sludinājuma ID:</strong> {{ listing.id }}<br>
+                <strong>{{ listing.nosaukums }}</strong><br>
+                <em style="font-size: 11px;">{{ listing.pieejams_no.strftime('%d %b %Y') }} - {{ listing.pieejams_lidz.strftime('%d %b %Y') }}</em><br>
+                <strong><em>{{ listing.pilseta }}</em></strong><br>
+                {{ listing.apraksts[:50] }}...
+                <div class="item-actions">
+                    <a href="{{ url_for('listings.edit_listing', id=listing.id) }}" class="btn-action">Rediģēt</a>
+                    <a href="{{ url_for('listings.delete', id=listing.id) }}" class="btn-action" onclick="return confirm('Vai tiešām dzēst?');">Dzēst</a>
+                </div>
+            </div>
+            {% if listing.images %}
+                <img src="{{ listing.images[0].fails }}" alt="Bike">
+            {% else %}
+                <div style="width:120px; height:90px; background:#eee; display:flex; justify-content:center; align-items:center; border:1px solid #000; border-radius:5px;">🚲</div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>Nav izveidots neviens sludinājums.</p>
+        {% endfor %}
+    </div>
+
+    <div class="pane">
+        <div class="pane-title">Pieteikumi sludinājumam</div>
+        {% set has_pending = [] %}
+        {% for req in received_requests %}
+            {% if req.statuss == 'gaida' %}
+                {% if has_pending.append(1) %}{% endif %}
+                <div class="item-card" style="flex-direction: column;">
+                    <div class="item-info">
+                        <strong>Pieteikuma ID:</strong> {{ req.id }}<br>
+                        <strong>Sludinājuma ID:</strong> {{ req.sludinajuma_id }} ({{ req.listing.nosaukums }})<br>
+                        <strong>Īrētājs:</strong> {{ req.applicant.vards }} {{ req.applicant.uzvards }}<br>
+                        <strong>Nomas sākuma datums:</strong> {{ req.nomas_sakums.strftime('%d %b %Y') }}<br>
+                        <strong>Nomas beigu datums:</strong> {{ req.nomas_beigas.strftime('%d %b %Y') }}<br>
+                        <strong>Pieteikuma statuss:</strong> <span style="color: orange;">{{ req.statuss }}</span><br>
+                        
+                        <div class="item-actions">
+                            <a href="{{ url_for('requests.manage_request', req_id=req.id, action='accept') }}" class="btn-action">Apstiprināt</a>
+                            <a href="{{ url_for('requests.manage_request', req_id=req.id, action='deny') }}" class="btn-action" style="background: #ddd;">Noraidīt</a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+        {% if not has_pending %}
+            <p>Nav saņemts neviens jauns pieteikums.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 2. MANI PIETEIKUMI VIEW -->
+<div id="view-requests" class="view-section">
+    <div class="pane" style="width: 100%;">
+        <div class="pane-title">Mani pieteikumi</div>
+        {% set has_sent_pending = [] %}
+        {% for req in sent_requests %}
+            {% if req.statuss == 'gaida' or req.statuss == 'noraidits' %}
+                {% if has_sent_pending.append(1) %}{% endif %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <strong>Sludinājums:</strong> {{ req.listing.nosaukums }}<br>
+                        <strong>Autors:</strong> {{ req.listing.owner.lietotajvards }}<br>
+                        <strong>Datumi:</strong> {{ req.nomas_sakums.strftime('%d.%m.%Y') }} - {{ req.nomas_beigas.strftime('%d.%m.%Y') }}<br>
+                        <strong>Statuss:</strong> <span style="color: {% if req.statuss == 'noraidits' %}red{% else %}orange{% endif %}; font-weight: bold;">{{ req.statuss|upper }}</span>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+        {% if not has_sent_pending %}
+            <p>Jums nav aktīvu vai noraidītu pieteikumu.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 3. MANI LĪGUMI VIEW -->
+<div id="view-contracts" class="view-section">
+    <div class="pane" style="width: 100%;">
+        <div class="pane-title">Mani līgumi</div>
+        
+        {% set has_contracts = [] %}
+        
+        <!-- Contracts where current user is the RENTER -->
+        {% for req in sent_requests %}
+            {% if req.statuss == 'apstiprinats' %}
+                {% if has_contracts.append(1) %}{% endif %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <strong>Līgums par:</strong> {{ req.listing.nosaukums }} (Autors: {{ req.listing.owner.lietotajvards }})<br>
+                        <strong>Statuss:</strong> 
+                        {% if req.ligums and req.ligums.noslegts %}
+                            <span style="color: green; font-weight: bold;">APSTIPRINĀTS</span>
+                        {% elif req.ligums %}
+                            <span style="color: orange;">Gaida parakstus (Jūs: {{ 'Parakstīts' if req.ligums.irejs_parakstijis else 'Nav' }}, Otrs: {{ 'Parakstīts' if req.ligums.nomnieks_parakstijis else 'Nav' }})</span>
+                        {% else %}
+                            <span style="color: red;">Līgums nav izveidots</span>
+                        {% endif %}
+                        
+                        <div class="item-actions">
+                            {% if not req.ligums %}
+                                <a href="{{ url_for('requests.create_contract', req_id=req.id) }}" class="btn-action" style="background: #ffc107;">Izveidot līgumu</a>
+                            {% elif not req.ligums.irejs_parakstijis %}
+                                <a href="{{ url_for('requests.contract_terms', req_id=req.id) }}" class="btn-action" style="background: #ffc107;">Parakstīt līgumu</a>
+                            {% else %}
+                                <a href="{{ url_for('requests.contract_terms', req_id=req.id) }}" class="btn-action">Apskatīt līgumu</a>
+                                
+                                {% if req.ligums.noslegts %}
+                                    {% if not req.ligums.ir_apmaksats %}
+                                        <a href="{{ url_for('requests.pay_contract', req_id=req.id) }}" class="btn-action" style="background: #ffc107;">Apmaksāt</a>
+                                    {% else %}
+                                        <a href="{{ url_for('requests.exchange_info', req_id=req.id) }}" class="btn-action" style="background: #28a745; color: white;">Info</a>
+                                    {% endif %}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Contracts where current user is the OWNER -->
+        {% for req in received_requests %}
+            {% if req.statuss == 'apstiprinats' %}
+                {% if has_contracts.append(1) %}{% endif %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <strong>Līgums par:</strong> {{ req.listing.nosaukums }} (Īrētājs: {{ req.applicant.lietotajvards }})<br>
+                        <strong>Statuss:</strong> 
+                        {% if req.ligums and req.ligums.noslegts %}
+                            <span style="color: green; font-weight: bold;">APSTIPRINĀTS</span>
+                        {% elif req.ligums %}
+                            <span style="color: orange;">Gaida parakstus (Jūs: {{ 'Parakstīts' if req.ligums.nomnieks_parakstijis else 'Nav' }}, Otrs: {{ 'Parakstīts' if req.ligums.irejs_parakstijis else 'Nav' }})</span>
+                        {% else %}
+                            <span style="color: red;">Līgums nav izveidots</span>
+                        {% endif %}
+                        
+                        <div class="item-actions">
+                            {% if not req.ligums %}
+                                <a href="{{ url_for('requests.create_contract', req_id=req.id) }}" class="btn-action" style="background: #ffc107;">Izveidot līgumu</a>
+                            {% elif not req.ligums.nomnieks_parakstijis %}
+                                <a href="{{ url_for('requests.contract_terms', req_id=req.id) }}" class="btn-action" style="background: #ffc107;">Parakstīt līgumu</a>
+                            {% else %}
+                                <a href="{{ url_for('requests.contract_terms', req_id=req.id) }}" class="btn-action">Apskatīt līgumu</a>
+                                
+                                {% if req.ligums.noslegts and req.ligums.ir_apmaksats %}
+                                    <a href="{{ url_for('requests.exchange_info', req_id=req.id) }}" class="btn-action" style="background: #28a745; color: white;">Info</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        {% if not has_contracts %}
+            <p>Jums vēl nav neviena līguma.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.hub-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('view-' + tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+</script>
 {% endblock %}

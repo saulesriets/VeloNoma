@@ -1,21 +1,45 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Mans Profils</h2>
-<div class="card">
-    <form method="POST" action="{{ url_for('auth.profile') }}">
-        <label>Lietotājvārds (nav maināms):</label>
-        <input type="text" value="{{ user.lietotajvards }}" disabled>
+<div class="dashboard-layout" style="grid-template-columns: 1fr 250px; gap: 40px; max-width: 900px;">
+    
+    <!-- Left Side: Info Box -->
+    <div class="profile-info-container">
+        <h3 class="section-title" style="text-align: left; margin-bottom: 20px;">Lietotāja informācija</h3>
         
-        <label>E-pasts (nav maināms):</label>
-        <input type="email" value="{{ user.e_pasts }}" disabled>
-        
-        <label>Vārds:</label>
-        <input type="text" name="vards" value="{{ user.vards }}" required>
-        
-        <label>Uzvārds:</label>
-        <input type="text" name="uzvards" value="{{ user.uzvards }}" required>
-        
-        <button type="submit">Saglabāt izmaiņas</button>
-    </form>
+        <div class="profile-card">
+            <p><strong>Lietotāja id:</strong> {{ user.id }}</p>
+            <p><strong>Lietotājvārds:</strong> {{ user.lietotajvards }}</p>
+            <p><strong>Vārds:</strong> {{ user.vards }}</p>
+            <p><strong>Uzvārds:</strong> {{ user.uzvards }}</p>
+            <p><strong>E-pasts:</strong> {{ user.e_pasts }}</p>
+            <p><strong>Telefona numurs:</strong> {{ user.telefons }}</p>
+            <p><strong>Parole:</strong> ********</p>
+        </div>
+    </div>
+
+    <!-- Right Side: Actions -->
+    <div class="profile-actions">
+        <a href="{{ url_for('auth.edit_profile') }}" class="btn-grey-large" style="text-decoration: none; display: block; padding: 15px; margin-bottom: 40px; text-align: center;">
+            Rediģēt profila informāciju
+        </a>
+
+        <div class="verification-status">
+            <p><strong>Identitāte: 
+                {% if user.autorizets %}
+                    verificēta
+                {% else %}
+                    Neverificēta
+                {% endif %}
+            </strong></p>
+            
+            {% if not user.autorizets %}
+            <form method="POST" action="{{ url_for('auth.verify_identity') }}">
+                <button type="submit" class="btn-grey-large" style="width: 100%; padding: 15px;">
+                    Verificēt identitāti
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

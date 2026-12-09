@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 600px; padding: 30px;">
+        <h2 style="text-align: center; font-family: 'Times New Roman', serif; margin-bottom: 20px;">Nomas līgums</h2>
+        
+        <div style="border: 3px solid #000; border-radius: 25px; padding: 40px; background: #fff;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Līguma ID:</span>
+                <span>{{ req.id }}L</span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; font-weight: bold;">
+                <span>Līguma dokuments:</span>
+                <button class="btn-grey" style="padding: 5px 15px; font-size: 12px;" disabled>Nomas līguma dokuments</button>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold;">
+                <span>Parakstītāja ID:</span>
+                <span>{{ current_user.id }}</span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; font-weight: bold;">
+                <span>Elektroniskais paraksts:</span>
+                <!-- Standard Checkbox -->
+                <input type="checkbox" id="signatureCheck" checked style="width: 20px; height: 20px; cursor: pointer;" disabled>
+            </div>
+            
+            <div style="font-weight: bold; margin-bottom: 20px;">
+                <p>Paraksta pārbaudes rezultāts: <span style="font-weight: normal; color: green;">Apstiprināts</span></p>
+                <p>Līguma parakstīšanas statuss: <span style="font-weight: normal;">Gatavs parakstīšanai</span></p>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; margin-top: 30px; gap: 20px;">
+            <a href="{{ url_for('requests.cancel_contract', req_id=req.id) }}" class="btn-grey" style="text-decoration: none; background: #ddd;">Atcelt</a>
+            
+            <form method="POST" action="{{ url_for('requests.sign_contract', req_id=req.id) }}" style="margin: 0;">
+                <button type="submit" class="btn-grey" style="padding: 10px 40px;">Parakstīt</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

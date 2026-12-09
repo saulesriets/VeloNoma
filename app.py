@@ -9,10 +9,12 @@ from routes_requests import requests_bp
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-123'
 
-# Database Setup (Works locally with SQLite, Render uses PostgreSQL)
 basedir = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///' + os.path.join(basedir, 'database.db'))
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads')
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 db.init_app(app)
 
@@ -24,14 +26,22 @@ login_manager.init_app(app)
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# Register Blueprints
 app.register_blueprint(auth_bp)
 app.register_blueprint(listings_bp)
 app.register_blueprint(requests_bp)
 
-# Create DB tables if they don't exist
+# --- NEW CODE HERE ---
 with app.app_context():
     db.create_all()
+    # Import and run the seed function here
+    from seed_data import seed_database
+    seed_database()
+# ---------------------
+
+# ... (imports)
+from routes_admin import admin_bp # Add this
+# ... (app setup)
+app.register_blueprint(admin_bp) # Add this
 
 if __name__ == '__main__':
     app.run(debug=True)

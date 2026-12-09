@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 700px; padding: 30px;">
+        <h2 style="text-align: center; font-family: 'Times New Roman', serif;">Nomas līguma nosacījumi:</h2>
+        
+        <div style="border: 3px solid #000; border-radius: 25px; padding: 30px; margin-top: 20px; font-family: 'Times New Roman', serif; font-size: 16px; line-height: 1.6;">
+            <p style="font-weight: bold; text-transform: uppercase;">Pakalpojuma līgums Nr. {{ req.id }}</p>
+            <p>Liepāja, {{ req.nomas_sakums.strftime('%d.%m.%Y') }}.</p>
+            <p>
+                {{ req.listing.owner.vards }} {{ req.listing.owner.uzvards }}, personas kods 250999-234523, 
+                juridiskā adrese: Krūmu iela 2-33, no vienas puses,
+                un {{ req.applicant.vards }} {{ req.applicant.uzvards }}, personas kods 040589-342245,
+                juridiskā adrese: Invalīdu iela 23-44, no otras puses,
+                abi kopā turpmāk saukti - puses, noslēdz šādu līgumu (turpmāk - Līgums):
+            </p>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; margin-top: 30px; padding: 0 10px; align-items: center;">
+            <!-- Left Spacer to keep buttons centered -->
+            <div style="width: 100px;"></div>
+            
+            <button class="btn-grey" style="width: 150px; opacity: 0.5; cursor: not-allowed;" disabled>Apskatīt dokumentu</button>
+            
+            {% if not is_signed %}
+                <form method="POST" action="{{ url_for('requests.sign_contract', req_id=req.id) }}" style="margin: 0;">
+                    <button type="submit" class="btn-grey" style="width: 100px; text-align: center;">Parakstīt</button>
+                </form>
+            {% else %}
+                <button class="btn-grey" style="width: 100px; text-align: center; background: #28a745; color: white; border-color: #000;" disabled>Parakstīts</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

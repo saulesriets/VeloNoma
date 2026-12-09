@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 600px; padding: 40px; text-align: center;">
+        
+        <h2 style="font-family: 'Times New Roman', serif; margin-bottom: 30px;">
+            {% if success %}
+                Līgums tika veiksmīgi noslēgts!
+            {% else %}
+                Līgums tika daļēji parakstīts!
+            {% endif %}
+        </h2>
+        
+        {% if not success %}
+        <p style="margin-bottom: 30px;">Jūs esat parakstījis līgumu. Gaidām, līdz to paraksta arī otra puse.</p>
+        {% endif %}
+
+        <div style="display: flex; justify-content: center; gap: 20px; margin-top: 40px;">
+            <a href="{{ url_for('listings.my_listings') }}" class="btn-grey" style="text-decoration: none; width: 150px;">Atpakaļ</a>
+            <a href="{{ url_for('requests.contract_terms', req_id=req.id) }}" class="btn-grey" style="text-decoration: none; width: 150px;">Apskatīt līgumu</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

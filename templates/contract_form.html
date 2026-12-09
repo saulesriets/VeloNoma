@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper" style="min-height: 80vh;">
+    <div class="register-box" style="width: 750px; padding: 30px;">
+        <h2 style="text-align: center; font-family: 'Times New Roman', serif;">Līguma izveide</h2>
+        
+        <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+            <!-- Left Side -->
+            <div style="flex: 1; padding-right: 20px;">
+                <div class="form-row-left" style="margin-bottom: 20px;">
+                    <label style="width: 180px;">Nomas pieteikuma ID*:</label>
+                    <input type="text" value="{{ req.id }}" readonly style="background: #e9ecef; text-align: center;">
+                </div>
+                <div class="form-row-left" style="margin-bottom: 20px;">
+                    <label style="width: 180px;">Nomātāja ID*:</label>
+                    <input type="text" value="{{ req.listing.owner.id }}" readonly style="background: #e9ecef; text-align: center;">
+                </div>
+                <div class="form-row-left" style="margin-bottom: 20px;">
+                    <label style="width: 180px;">Īrētāja ID*:</label>
+                    <input type="text" value="{{ req.applicant.id }}" readonly style="background: #e9ecef; text-align: center;">
+                </div>
+                <div class="form-row-left" style="align-items: flex-start;">
+                    <label style="width: 180px;">Velosipēda informācija*:</label>
+                    <div style="border: 2px solid #000; border-radius: 15px; padding: 15px; flex: 1; font-size: 12px; line-height: 1.5;">
+                        <strong>{{ req.listing.nosaukums }}</strong><br>
+                        <em>{{ req.nomas_sakums.strftime('%d %b %Y') }} - {{ req.nomas_beigas.strftime('%d %b %Y') }}</em><br>
+                        <strong><em>{{ req.listing.pilseta }}</em></strong><br>
+                        {{ req.listing.apraksts }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side -->
+            <div style="flex: 0.6;">
+                <div class="form-row-left" style="margin-bottom: 20px;">
+                    <label style="width: 100px;">No:</label>
+                    <input type="text" value="{{ req.nomas_sakums.strftime('%d %b %Y') }}" readonly style="background: #e9ecef; text-align: center;">
+                </div>
+                <div class="form-row-left" style="margin-bottom: 20px;">
+                    <label style="width: 100px;">Līdz:</label>
+                    <input type="text" value="{{ req.nomas_beigas.strftime('%d %b %Y') }}" readonly style="background: #e9ecef; text-align: center;">
+                </div>
+                <div class="form-row-left" style="margin-bottom: 20px;">
+                    <label style="width: 100px;">Nomas maksa*:</label>
+                    <input type="text" value="{{ req.listing.cena }} eiro" readonly style="background: #e9ecef; text-align: center;">
+                </div>
+                <div style="margin-top: 40px; font-size: 11px; font-style: italic;">
+                    * obligāti aizpildāmie lauki
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: flex; justify-content: center; margin-top: 40px; gap: 20px;">
+            <a href="{{ url_for('requests.cancel_contract', req_id=req.id) }}" class="btn-grey" style="text-decoration: none; background: #ddd;">Atcelt</a>
+            <a href="{{ url_for('requests.contract_terms', req_id=req.id) }}" class="btn-grey" style="text-decoration: none; padding: 12px 40px;">Izveidot līgumu</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
