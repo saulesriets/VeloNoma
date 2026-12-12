@@ -30,18 +30,14 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(listings_bp)
 app.register_blueprint(requests_bp)
 
-# --- NEW CODE HERE ---
 with app.app_context():
     db.create_all()
-    # Import and run the seed function here
     from seed_data import seed_database
     seed_database()
 # ---------------------
 
-# ... (imports)
-from routes_admin import admin_bp # Add this
-# ... (app setup)
-app.register_blueprint(admin_bp) # Add this
+from routes_admin import admin_bp 
+app.register_blueprint(admin_bp) 
 
 @app.route('/reset-db-secret-123')
 def reset_db():
@@ -50,7 +46,7 @@ def reset_db():
     db.create_all()
     from seed_data import seed_database
     seed_database()
-    return "Database reset and seeded successfully!"
+    return "Datubāzes dati restartēti."
 
 if __name__ == '__main__':
     app.run(debug=True)
