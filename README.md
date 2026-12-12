@@ -1,6 +1,5 @@
 
 # VeloNoma
-
 Vienkāršs velosipēdu nomas sistēmas prototips.
 
 ## Izmantotās tehnoloģijas
@@ -17,3 +16,6 @@ Vienkāršs velosipēdu nomas sistēmas prototips.
 2. pip install -r requirements.txt
 3. python app.py
 4. Atvērt http://127.0.0.1:5000.
+
+## DB Resets
+https://velonoma.onrender.com/reset-db-secret-123
