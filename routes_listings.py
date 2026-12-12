@@ -4,7 +4,7 @@ import requests
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from models import db, Listing, Attels, Request
 from flask_login import login_required, current_user
-from datetime import datetime
+from datetime import date, datetime
 
 listings_bp = Blueprint('listings', __name__)
 
@@ -25,6 +25,7 @@ def index():
     search = request.args.get('search')
     max_price = request.args.get('max_price')
     city = request.args.get('city')
+    rental_date = request.args.get('date_from')
     
     if search:
         query = query.filter(Listing.nosaukums.contains(search))
@@ -35,6 +36,16 @@ def index():
             pass
     if city:
         query = query.filter(Listing.pilseta.contains(city))
+
+    if rental_date:
+        try:
+            selected_date = datetime.strptime(rental_date, '%Y-%m-%d').date()
+            query = query.filter(
+                Listing.pieejams_no <= selected_date,
+                Listing.pieejams_lidz >= selected_date
+            )
+        except ValueError:
+            pass
         
     listings = query.all()
     return render_template('listings.html', listings=listings)
@@ -56,6 +67,21 @@ def view_listing(id):
 @login_required
 def create():
     if request.method == 'POST':
+        try:
+            available_from = datetime.strptime(request.form.get('no'), '%Y-%m-%d').date()
+            available_until = datetime.strptime(request.form.get('lidz'), '%Y-%m-%d').date()
+        except (TypeError, ValueError):
+            flash('Lūdzu, norādiet derīgus pieejamības datumus.', 'error')
+            return render_template('listing_form.html', today=date.today().isoformat())
+
+        today = date.today()
+        if available_from < today or available_until < today:
+            flash('Pieejamības datumi nevar būt agrāki par šodienu.', 'error')
+            return render_template('listing_form.html', today=today.isoformat())
+        if available_from > available_until:
+            flash('Sākuma datums nevar būt vēlāk par beigu datumu.', 'error')
+            return render_template('listing_form.html', today=today.isoformat())
+
         address = request.form.get('pilseta')
         
         lat, lon = None, None
@@ -76,8 +102,8 @@ def create():
             nosaukums=request.form.get('nosaukums'),
             apraksts=request.form.get('apraksts'),
             cena=float(request.form.get('cena')),
-            pieejams_no=datetime.strptime(request.form.get('no'), '%Y-%m-%d').date(),
-            pieejams_lidz=datetime.strptime(request.form.get('lidz'), '%Y-%m-%d').date(),
+            pieejams_no=available_from,
+            pieejams_lidz=available_until,
             pilseta=address,
             lat=lat,
             lon=lon
@@ -97,7 +123,7 @@ def create():
         flash('Sludinājums publicēts!', 'success')
         return redirect(url_for('listings.my_listings'))
     
-    return render_template('listing_form.html')
+    return render_template('listing_form.html', today=date.today().isoformat())
 
 @listings_bp.route('/my-listings')
 @login_required
