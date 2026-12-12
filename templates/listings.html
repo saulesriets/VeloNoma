@@ -41,23 +41,19 @@
     <div class="filter-sidebar">
         <h3>Filtrēt pēc:</h3>
         <form method="GET" action="{{ url_for('listings.index') }}">
+            <label>Velosipēda nosaukums:</label>
+            <input type="text" name="search" value="{{ request.args.get('search', '') }}">
+            
             <label>Atrašanās vieta:</label>
             <input type="text" name="city" value="{{ request.args.get('city', '') }}">
             
             <label>Nomas datums:</label>
             <div class="date-group">
-                <input type="date" name="date_from">
-                <select><option>V</option></select>
+                <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}">
             </div>
             
             <label>Max nomas maksa:</label>
             <input type="number" name="max_price" value="{{ request.args.get('max_price', '') }}">
-            
-            <label>Velosipēda veids:</label>
-            <div style="display: flex;">
-                <input type="text" style="flex: 1;">
-                <select><option>V</option></select>
-            </div>
             
             <button type="submit" class="btn-filter">Apstiprināt</button>
         </form>
@@ -80,6 +76,9 @@
                 </p>
                 <p style="font-weight: bold; font-style: italic;">
                     {{ listing.pilseta }}
+                </p>
+                <p style="font-weight: bold; font-style: italic;">
+                    Nomas maksa : {{ listing.cena }}
                 </p>
                 <p>{{ listing.apraksts[:50] }}{% if listing.apraksts|length > 50 %}...{% endif %}</p>
                 

@@ -25,15 +25,11 @@
                 <!-- Left Side: Inputs -->
                 <div class="register-inputs">
                     <div class="form-row-left">
-                        <label>Velosipēda nosaukums:</label>
+                        <label>Velosipēda nosaukums*:</label>
                         <input type="text" name="nosaukums" required>
                     </div>
                     <div class="form-row-left">
-                        <label>Velosipēda veids*:</label>
-                        <input type="text" name="veids" required>
-                    </div>
-                    <div class="form-row-left">
-                        <label>Apraksts:</label>
+                        <label>Apraksts*:</label>
                         <input type="text" name="apraksts" required>
                     </div>
                     <div class="form-row-left">
@@ -56,11 +52,11 @@
                         <div style="display: flex; flex-direction: column; gap: 10px; flex: 1;">
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <span style="font-weight: bold; width: 40px;">No:</span>
-                                <input type="date" name="no" required style="flex: 1;">
+                                <input type="date" id="available-from" name="no" min="{{ today }}" required style="flex: 1;">
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <span style="font-weight: bold; width: 40px;">Līdz:</span>
-                                <input type="date" name="lidz" required style="flex: 1;">
+                                <input type="date" id="available-until" name="lidz" min="{{ today }}" required style="flex: 1;">
                             </div>
                         </div>
                     </div>
@@ -90,4 +86,17 @@
         </form>
     </div>
 </div>
+<script>
+    const availableFrom = document.getElementById('available-from');
+    const availableUntil = document.getElementById('available-until');
+    const today = availableFrom.min;
+
+    function updateDateLimits() {
+        availableUntil.min = availableFrom.value || today;
+        availableFrom.max = availableUntil.value || '';
+    }
+
+    availableFrom.addEventListener('change', updateDateLimits);
+    availableUntil.addEventListener('change', updateDateLimits);
+</script>
 {% endblock %}

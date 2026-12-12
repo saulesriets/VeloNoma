@@ -31,6 +31,10 @@ def create_request(listing_id):
             if start_date > end_date:
                 flash('Sākuma datumam jābūt pirms beigu datuma!', 'error')
                 return redirect(url_for('requests.create_request', listing_id=listing.id))
+
+            if start_date < listing.pieejams_no or end_date > listing.pieejams_lidz:
+                flash('Izvēlētais datums neietilpst velosipēda piejamības periodā!', 'error')
+                return redirect(url_for('requests.create_request', listing_id=listing.id))
                 
             new_req = Request(
                 sludinajuma_id=listing.id,
